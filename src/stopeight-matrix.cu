@@ -80,6 +80,7 @@ protected:
 private:
     std::size_t _size;
 };
+#ifdef __CUDACC__
 template<typename pod_T>
 class CuVectors : public Vectors<pod_T>
 {
@@ -90,6 +91,7 @@ public:
     template<typename T>
     void apply(const Matrix2d<T>& matrix);
 };
+#endif
 template<typename pod_T>
 class GooVectors : public Vectors<pod_T>
 {
@@ -97,7 +99,7 @@ public:
     GooVectors(pod_T* ptr, std::size_t size)
         : Vectors<pod_T>(ptr, size)
         , dev(goopax::default_device(goopax::env_CUDA))
-        , storage_(dev, size, storage)
+        , storage_(dev, size)
     {
     }
     template<typename T>
@@ -146,6 +148,7 @@ void Vectors<pod_T, tf>::apply(const Stack2d<T>& stack)
         apply(all);
     }
 }
+#ifdef __CUDACC__
 template<typename pod_T>
 template<typename T>
 void CuVectors<pod_T>::apply(const Stack2d<T>& stack)
@@ -158,6 +161,7 @@ void CuVectors<pod_T>::apply(const Stack2d<T>& stack)
         apply(all);
     }
 }
+#endif
 template<typename pod_T>
 template<typename T>
 void GooVectors<pod_T>::apply(const Stack2d<T>& stack)
@@ -193,6 +197,7 @@ void Vectors<pod_T, tf>::apply(const Matrix2d<T>& m)
         return value;
     });
 }
+#ifdef __CUDACC__
 template<typename T, typename pod_T>
 __global__ void cuMatVec(Matrix2d<T>* mu, pod_T* v)
 {
@@ -221,6 +226,7 @@ void CuVectors<pod_T>::apply(const Matrix2d<T>& matrix)
     cudaFree(vectors_);
     cudaFree(matrix_);
 }
+#endif
 template<typename T, typename pod_T>
 void gooMatVec(const Matrix2d<T>& m, pod_T& a)
 {
@@ -402,7 +408,9 @@ int main()
     auto test_1 = C1(test.data(), std::size(test));
     test_1.apply(st2);
 #endif
+#ifdef __CUDACC__
     using C2 = CuVectors<Vector2d<T>>;
+#endif
     using C3 = GooVectors<Vector2d<T>>;
     auto st = Stack2d<T>();
     st.identity();
@@ -419,10 +427,12 @@ int main()
     auto sq_1 = C1(sq_copy.data(), std::size(sq_copy));
     sq_1.apply(st);
     std::for_each(&sq_1[0], &sq_1[0] + sq_1.size(), [](auto& v) { std::cout << v << ","; });
+#ifdef __CUDACC__
     sq_copy = sq;
     auto sq_2 = C2(sq_copy.data(), std::size(sq_copy));
     sq_2.apply(st);
     std::for_each(&sq_2[0], &sq_2[0] + sq_2.size(), [](auto& v) { std::cout << v << ","; });
+#endif
     sq_copy = sq;
     auto sq_3 = C3(sq_copy.data(), std::size(sq_copy));
     sq_3.apply(st);
@@ -457,10 +467,12 @@ int main()
     auto mid_1 = C1(mid_copy.data(), std::size(mid_copy));
     mid_1.apply(st);
     std::for_each(&mid_1[0], &mid_1[0] + mid_1.size(), [](auto& v) { std::cout << v << ","; });
+#ifdef __CUDACC__
     mid_copy = mid;
     auto mid_2 = C2(mid_copy.data(), std::size(mid_copy));
     mid_2.apply(st);
     std::for_each(&mid_2[0], &mid_2[0] + mid_2.size(), [](auto& v) { std::cout << v << ","; });
+#endif
     mid_copy = mid;
     auto mid_3 = C3(mid_copy.data(), std::size(mid_copy));
     mid_3.apply(st);
@@ -478,10 +490,12 @@ int main()
     auto vecs_1 = C1(vecs_copy.data(), std::size(vecs_copy));
     vecs_1.apply(st);
     std::for_each(&vecs_1[0], &vecs_1[0] + vecs_1.size(), [](auto& v) { std::cout << v << ","; });
+#ifdef __CUDACC__
     vecs_copy = vecs;
     auto vecs_2 = C2(vecs_copy.data(), std::size(vecs_copy));
     vecs_2.apply(st);
     std::for_each(&vecs_2[0], &vecs_2[0] + vecs_2.size(), [](auto& v) { std::cout << v << ","; });
+#endif
     vecs_copy = vecs;
     auto vecs_3 = C3(vecs_copy.data(), std::size(vecs_copy));
     vecs_3.apply(st);
