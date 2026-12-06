@@ -99,7 +99,7 @@ public:
     GooVectors(pod_T* ptr, std::size_t size)
         : Vectors<pod_T>(ptr, size)
         , dev(goopax::default_device(goopax::env_CUDA))
-        , storage_(dev, size)
+        , storage_(dev, size, storage)
     {
     }
     template<typename T>
