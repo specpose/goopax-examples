@@ -7,7 +7,9 @@
 //#include <stdio.h>
 #include <vector>
 
+#ifdef WITH_GOOPAX
 #include <goopax>
+#endif
 
 /* Col Major 2D*/
 template<typename T>
@@ -92,6 +94,7 @@ public:
     void apply(const Matrix2d<T>& matrix);
 };
 #endif
+#ifdef WITH_GOOPAX
 template<typename pod_T>
 class GooVectors : public Vectors<pod_T>
 {
@@ -111,6 +114,7 @@ protected:
     goopax::goopax_device dev;
     goopax::buffer<pod_T> storage_;
 };
+#endif
 
 #include <algorithm>
 #include <cmath>
@@ -162,6 +166,7 @@ void CuVectors<pod_T>::apply(const Stack2d<T>& stack)
     }
 }
 #endif
+#ifdef WITH_GOOPAX
 template<typename pod_T>
 template<typename T>
 void GooVectors<pod_T>::apply(const Stack2d<T>& stack)
@@ -174,6 +179,7 @@ void GooVectors<pod_T>::apply(const Stack2d<T>& stack)
         apply(all);
     }
 }
+#endif
 
 /*
 template<typename pod_T, typename tf>
@@ -227,6 +233,7 @@ void CuVectors<pod_T>::apply(const Matrix2d<T>& matrix)
     cudaFree(matrix_);
 }
 #endif
+#ifdef WITH_GOOPAX
 template<typename T, typename pod_T>
 void gooMatVec(const Matrix2d<T>& m, pod_T& a)
 {
@@ -247,6 +254,7 @@ void GooVectors<pod_T>::apply(const Matrix2d<T>& m)
     });
     k(storage_);
 }
+#endif
 
 template<typename T>
 Matrix2d<T> Matrix2d<T>::identity()
@@ -362,6 +370,7 @@ struct Vector2d
 {
     T x, y;
 };
+#ifdef WITH_GOOPAX
 GOOPAX_PREPARE_STRUCT(Vector2d)
 /* namespace goopax
 {
@@ -376,6 +385,7 @@ GOOPAX_PREPARE_STRUCT(Vector2d)
         using type = Vector2d< typename goopax_struct_changetype<T, X>::type >;
     };
 }*/
+#endif
 template<typename T>
 Vector2d<T> operator+(const Vector2d<T>& a, const Vector2d<T>& b)
 {
@@ -411,7 +421,9 @@ int main()
 #ifdef __CUDACC__
     using C2 = CuVectors<Vector2d<T>>;
 #endif
+#ifdef WITH_GOOPAX
     using C3 = GooVectors<Vector2d<T>>;
+#endif
     auto st = Stack2d<T>();
     st.identity();
     // st.scale(2, 2);
@@ -433,10 +445,12 @@ int main()
     sq_2.apply(st);
     std::for_each(&sq_2[0], &sq_2[0] + sq_2.size(), [](auto& v) { std::cout << v << ","; });
 #endif
+#ifdef WITH_GOOPAX
     sq_copy = sq;
     auto sq_3 = C3(sq_copy.data(), std::size(sq_copy));
     sq_3.apply(st);
     std::for_each(&sq_3[0], &sq_3[0] + sq_3.size(), [](auto& v) { std::cout << v << ","; });
+#endif
     // drawVectors(sq);
     std::cout << std::endl;
 
@@ -473,10 +487,12 @@ int main()
     mid_2.apply(st);
     std::for_each(&mid_2[0], &mid_2[0] + mid_2.size(), [](auto& v) { std::cout << v << ","; });
 #endif
+#ifdef WITH_GOOPAX
     mid_copy = mid;
     auto mid_3 = C3(mid_copy.data(), std::size(mid_copy));
     mid_3.apply(st);
     std::for_each(&mid_3[0], &mid_3[0] + mid_3.size(), [](auto& v) { std::cout << v << ","; });
+#endif
     // drawVectors(mid);
     std::cout << std::endl;
 
@@ -496,10 +512,12 @@ int main()
     vecs_2.apply(st);
     std::for_each(&vecs_2[0], &vecs_2[0] + vecs_2.size(), [](auto& v) { std::cout << v << ","; });
 #endif
+#ifdef WITH_GOOPAX
     vecs_copy = vecs;
     auto vecs_3 = C3(vecs_copy.data(), std::size(vecs_copy));
     vecs_3.apply(st);
     std::for_each(&vecs_3[0], &vecs_3[0] + vecs_3.size(), [](auto& v) { std::cout << v << ","; });
+#endif
     // drawVectors(vecs);
     std::cout << std::endl;
 
@@ -507,6 +525,11 @@ int main()
     std::cout << "Hello from CUDA!" << std::endl;
 #else
     std::cout << "CUDA is not here." << std::endl;
+#endif
+#ifdef WITH_GOOPAX
+    std::cout << "Hello from Goopax!" << std::endl;
+#else
+    std::cout << "Goopax is not here." << std::endl;
 #endif
 
     return 0;
