@@ -7,7 +7,9 @@
 //#include <stdio.h>
 #include <vector>
 
+#ifdef WITH_GOOPAX
 #include <goopax>
+#endif
 
 /* Col Major 3D*/
 template<typename T>
@@ -16,9 +18,9 @@ struct Matrix3d
     // public:
     static Matrix3d identity();
 
-    static T det(const Matrix3d& matrix);
+    T det();
 
-    static bool isSingular(const Matrix3d& matrix);
+    bool isSingular();
 
     static Matrix3d scale(const T& x, const T& y, const T& z);
 
@@ -79,6 +81,7 @@ protected:
 private:
     std::size_t _size;
 };
+#ifdef __CUDACC__
 template<typename pod_T>
 class CuVectors : public Vectors<pod_T>
 {
@@ -89,6 +92,8 @@ public:
     template<typename T>
     void apply(const Matrix3d<T>& matrix);
 };
+#endif
+#ifdef WITH_GOOPAX
 template<typename pod_T>
 class GooVectors : public Vectors<pod_T>
 {
@@ -108,6 +113,7 @@ protected:
     goopax::goopax_device dev;
     goopax::buffer<pod_T> storage_;
 };
+#endif
 
 #include <algorithm>
 #include <cmath>
@@ -128,7 +134,7 @@ void Vectors<pod_T, tf>::apply(const Stack3d<T>& stack)
 #if DEBUG
         if (*first == Matrix3d<T>::identity())
             throw std::logic_error("multiplying identity matrix has performance penalty.");
-        if (Matrix3d<T>::isSingular(*first))
+        if (first->isSingular())
             throw std::logic_error("singular matrices are not invertible.");
 #endif
         Matrix3d<T> all = *first;
@@ -136,7 +142,7 @@ void Vectors<pod_T, tf>::apply(const Stack3d<T>& stack)
 #if DEBUG
             if (m == Matrix3d<T>::identity())
                 throw std::logic_error("multiplying identity matrix has performance penalty.");
-            if (Matrix3d<T>::isSingular(m))
+            if (m.isSingular())
                 throw std::logic_error("singular matrices are not invertible.");
 #else
             all = Matrix3d<T>::mul(all, m);
@@ -145,6 +151,7 @@ void Vectors<pod_T, tf>::apply(const Stack3d<T>& stack)
         apply(all);
     }
 }
+#ifdef __CUDACC__
 template<typename pod_T>
 template<typename T>
 void CuVectors<pod_T>::apply(const Stack3d<T>& stack)
@@ -157,6 +164,8 @@ void CuVectors<pod_T>::apply(const Stack3d<T>& stack)
         apply(all);
     }
 }
+#endif
+#ifdef WITH_GOOPAX
 template<typename pod_T>
 template<typename T>
 void GooVectors<pod_T>::apply(const Stack3d<T>& stack)
@@ -169,6 +178,7 @@ void GooVectors<pod_T>::apply(const Stack3d<T>& stack)
         apply(all);
     }
 }
+#endif
 
 template<typename pod_T, typename tf>
 template<typename T>
@@ -181,6 +191,7 @@ void Vectors<pod_T, tf>::apply(const Matrix3d<T>& m)
         return value;
     });
 }
+#ifdef __CUDACC__
 template<typename T, typename pod_T>
 __global__ void cuMatVec(Matrix3d<T>* mu, pod_T* v)
 {
@@ -207,6 +218,8 @@ void CuVectors<pod_T>::apply(const Matrix3d<T>& matrix)
     cudaFree(vectors_);
     cudaFree(matrix_);
 }
+#endif
+#ifdef WITH_GOOPAX
 template<typename T, typename pod_T>
 void gooMatVec(const Matrix3d<T>& m, pod_T& a)
 {
@@ -228,6 +241,7 @@ void GooVectors<pod_T>::apply(const Matrix3d<T>& m)
     });
     k(storage_);
 }
+#endif
 
 template<typename T>
 Matrix3d<T> Matrix3d<T>::identity()
@@ -237,24 +251,23 @@ Matrix3d<T> Matrix3d<T>::identity()
 }
 
 template<typename T>
-T Matrix3d<T>::det(const Matrix3d<T>& m)
+T Matrix3d<T>::det()
 {
-    // auto det = x1 * y2 * z3 + y1 * z2 * x3 + z1 * x2 * y3 - x1 * z2 * x3 - y1 * x2 * z3 - z1 * y2 * x3;
     auto det =
-        -m.x2 * m.y3 * m.z4 * m.w1 + m.x2 * m.y4 * m.z3 * m.w1 + m.x3 * m.y2 * m.z4 * m.w1 - m.x3 * m.y4 * m.z2 * m.w1
-        - m.x4 * m.y2 * m.z3 * m.w1 + m.x4 * m.y3 * m.z2 * m.w1 + m.x1 * m.y3 * m.z4 * m.w2 - m.x1 * m.y4 * m.z3 * m.w2
-        - m.x3 * m.y1 * m.z4 * m.w2 + m.x3 * m.y4 * m.z1 * m.w2 + m.x4 * m.y1 * m.z3 * m.w2 - m.x4 * m.y3 * m.z1 * m.w2
-        - m.w3 * m.x1 * m.y2 * m.z4 + m.w3 * m.x1 * m.y4 * m.z2 + m.w3 * m.x2 * m.y1 * m.z4 - m.w3 * m.x2 * m.y4 * m.z1
-        - m.w3 * m.x4 * m.y1 * m.z2 + m.w3 * m.x4 * m.y2 * m.z1 + m.w4 * m.x1 * m.y2 * m.z3 - m.w4 * m.x1 * m.y3 * m.z2
-        - m.w4 * m.x2 * m.y1 * m.z3 + m.w4 * m.x2 * m.y3 * m.z1 + m.w4 * m.x3 * m.y1 * m.z2 - m.w4 * m.x3 * m.y2 * m.z1;
+        -x2 * y3 * z4 * w1 + x2 * y4 * z3 * w1 + x3 * y2 * z4 * w1 - x3 * y4 * z2 * w1
+        - x4 * y2 * z3 * w1 + x4 * y3 * z2 * w1 + x1 * y3 * z4 * w2 - x1 * y4 * z3 * w2
+        - x3 * y1 * z4 * w2 + x3 * y4 * z1 * w2 + x4 * y1 * z3 * w2 - x4 * y3 * z1 * w2
+        - w3 * x1 * y2 * z4 + w3 * x1 * y4 * z2 + w3 * x2 * y1 * z4 - w3 * x2 * y4 * z1
+        - w3 * x4 * y1 * z2 + w3 * x4 * y2 * z1 + w4 * x1 * y2 * z3 - w4 * x1 * y3 * z2
+        - w4 * x2 * y1 * z3 + w4 * x2 * y3 * z1 + w4 * x3 * y1 * z2 - w4 * x3 * y2 * z1;
     return det;
 }
 
 template<typename T>
-bool Matrix3d<T>::isSingular(const Matrix3d<T>& matrix)
+bool Matrix3d<T>::isSingular()
 {
 #if DEBUG
-    return (Matrix3d<T>::det(matrix) == 0);
+    return (det() == 0);
 #else
     return false;
 #endif
@@ -389,6 +402,7 @@ struct Vector3d
 {
     T x, y, z;
 };
+#ifdef WITH_GOOPAX
 GOOPAX_PREPARE_STRUCT(Vector3d)
 /* namespace goopax
 {
@@ -403,6 +417,7 @@ GOOPAX_PREPARE_STRUCT(Vector3d)
         using type = Vector3d< typename goopax_struct_changetype<T, X>::type >;
     };
 }*/
+#endif
 template<typename T>
 Vector3d<T> operator+(const Vector3d<T>& a, const Vector3d<T>& b)
 {
@@ -436,8 +451,12 @@ int main()
     auto test_1 = C1(test.data(), std::size(test));
     test_1.apply(st2);
 #endif
+#ifdef __CUDACC__
     using C2 = CuVectors<Vector3d<T>>;
+#endif
+#ifdef WITH_GOOPAX
     using C3 = GooVectors<Vector3d<T>>;
+#endif
     auto st = Stack3d<T>();
     st.identity();
     // st.scale(2, 2);
@@ -453,14 +472,18 @@ int main()
     auto sq_1 = C1(sq_copy.data(), std::size(sq_copy));
     sq_1.apply(st);
     std::for_each(&sq_1[0], &sq_1[0] + sq_1.size(), [](auto& v) { std::cout << v << ","; });
+#ifdef __CUDACC__
     sq_copy = sq;
     auto sq_2 = C2(sq_copy.data(), std::size(sq_copy));
     sq_2.apply(st);
     std::for_each(&sq_2[0], &sq_2[0] + sq_2.size(), [](auto& v) { std::cout << v << ","; });
+#endif
+#ifdef WITH_GOOPAX
     sq_copy = sq;
     auto sq_3 = C3(sq_copy.data(), std::size(sq_copy));
     sq_3.apply(st);
     std::for_each(&sq_3[0], &sq_3[0] + sq_3.size(), [](auto& v) { std::cout << v << ","; });
+#endif
     // drawVectors(sq);
     std::cout << std::endl;
 
@@ -480,7 +503,6 @@ int main()
     auto middle2 = _data_sink[1];
     double angle2 = Matrix3d<T>::_radToDeg(atan2((middle2.x - middle1.y), (middle2.x - middle1.y)));
     // glRotatef(-angle2, 0.0f, 0.0f, 1.0f);
-    // st.rotate(-angle2, 0, 0, 1);
     st.rotate(-angle2, 0, 0, 1);
     st.translate(-middle1.x, -middle1.y, -middle1.z);
 
@@ -492,14 +514,18 @@ int main()
     auto mid_1 = C1(mid_copy.data(), std::size(mid_copy));
     mid_1.apply(st);
     std::for_each(&mid_1[0], &mid_1[0] + mid_1.size(), [](auto& v) { std::cout << v << ","; });
+#ifdef __CUDACC__
     mid_copy = mid;
     auto mid_2 = C2(mid_copy.data(), std::size(mid_copy));
     mid_2.apply(st);
     std::for_each(&mid_2[0], &mid_2[0] + mid_2.size(), [](auto& v) { std::cout << v << ","; });
+#endif
+#ifdef WITH_GOOPAX
     mid_copy = mid;
     auto mid_3 = C3(mid_copy.data(), std::size(mid_copy));
     mid_3.apply(st);
     std::for_each(&mid_3[0], &mid_3[0] + mid_3.size(), [](auto& v) { std::cout << v << ","; });
+#endif
     // drawVectors(mid);
     std::cout << std::endl;
 
@@ -513,14 +539,18 @@ int main()
     auto vecs_1 = C1(vecs_copy.data(), std::size(vecs_copy));
     vecs_1.apply(st);
     std::for_each(&vecs_1[0], &vecs_1[0] + vecs_1.size(), [](auto& v) { std::cout << v << ","; });
+#ifdef __CUDACC__
     vecs_copy = vecs;
     auto vecs_2 = C2(vecs_copy.data(), std::size(vecs_copy));
     vecs_2.apply(st);
     std::for_each(&vecs_2[0], &vecs_2[0] + vecs_2.size(), [](auto& v) { std::cout << v << ","; });
+#endif
+#ifdef WITH_GOOPAX
     vecs_copy = vecs;
     auto vecs_3 = C3(vecs_copy.data(), std::size(vecs_copy));
     vecs_3.apply(st);
     std::for_each(&vecs_3[0], &vecs_3[0] + vecs_3.size(), [](auto& v) { std::cout << v << ","; });
+#endif
     // drawVectors(vecs);
     std::cout << std::endl;
 
@@ -528,6 +558,11 @@ int main()
     std::cout << "Hello from CUDA!" << std::endl;
 #else
     std::cout << "CUDA is not here." << std::endl;
+#endif
+#ifdef WITH_GOOPAX
+    std::cout << "Hello from Goopax!" << std::endl;
+#else
+    std::cout << "Goopax is not here." << std::endl;
 #endif
 
     return 0;

@@ -31,7 +31,6 @@ struct Matrix2d
     double static _degToRad(double deg);
 
     // private:
-    // static bool operator==(const Matrix2d& a, const Matrix2d& b);
     static Matrix2d mul(const Matrix2d& a, const Matrix2d& b);
     T x1, x2, x3, y1, y2, y3, z1, z2, z3;
 };
@@ -208,8 +207,6 @@ template<typename T, typename pod_T>
 __global__ void cuMatVec(Matrix2d<T>* mu, pod_T* v)
 {
     int i = threadIdx.x;
-    // printf("v[%d] is (%f,%f) with
-    // %f,%f,%f,%f,%f,%f,%f,%f,%f\n",i,v[i].x,v[i].y,m->x1,m->x2,m->x3,m->y1,m->y2,m->y3,m->z1,m->z2,m->z3);
     pod_T a = v[i];
     Matrix2d<T> m = mu[0];
     pod_T value{ (m.x1 * a.x + m.x2 * a.y + m.x3 * 1), (m.y1 * a.x + m.y2 * a.y + m.y3 * 1) };
@@ -220,9 +217,7 @@ template<typename T>
 void CuVectors<pod_T>::apply(const Matrix2d<T>& matrix)
 {
     Matrix2d<T>* matrix_;
-    // printf("Sizeof Matrix2d is %d",sizeof(matrix));
     pod_T* vectors_;
-    // printf("Sizeof this is %d", this->size() * sizeof(pod_T));
     cudaMalloc(&matrix_, sizeof(matrix));
     cudaMalloc(&vectors_, this->size() * sizeof(pod_T));
     cudaMemcpy(matrix_, &matrix, sizeof(matrix), cudaMemcpyHostToDevice);
