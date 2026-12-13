@@ -330,23 +330,6 @@ bool operator==(const Matrix3<T>& a, const Matrix3<T>& b)
            && a.w2 == b.w2 && a.w3 == b.w3 && a.w4 == b.w4;
 }
 
-/* template<typename T>
-Matrix2<T> Matrix2<T>::mul(const Matrix2<T>& a, const Matrix2<T>& b)
-{
-    auto m = Matrix2<T>{
-        a.x1 * b.x1 + a.y1 * b.x2 + a.z1 * b.x3, // c00
-        a.x1 * b.y1 + a.y1 * b.y2 + a.z1 * b.y3, // c01
-        a.x1 * b.z1 + a.y1 * b.z2 + a.z1 * b.z3, // c02
-        a.x2 * b.x1 + a.y2 * b.x2 + a.z2 * b.x3, // c10
-        a.x2 * b.y1 + a.y2 * b.y2 + a.z2 * b.y3, // c11
-        a.x2 * b.z1 + a.y2 * b.z2 + a.z2 * b.z3, // c12
-        a.x3 * b.x1 + a.y3 * b.x2 + a.z3 * b.x3, // c20
-        a.x3 * b.y1 + a.y3 * b.y2 + a.z3 * b.y3, // c21
-        a.x3 * b.z1 + a.y3 * b.z2 + a.z3 * b.z3  // c22
-    };
-    return m;
-}*/
-
 template<typename T>
 Matrix3<T> Matrix3<T>::mul(const Matrix3<T>& a, const Matrix3<T>& b)
 {
