@@ -13,34 +13,34 @@
 
 /* Col Major 3D*/
 template<typename T>
-struct Matrix3d
+struct Matrix3
 {
     // public:
-    static Matrix3d identity();
+    static Matrix3 identity();
 
     T det();
 
     bool isSingular();
 
-    static Matrix3d scale(const T& x, const T& y, const T& z);
+    static Matrix3 scale(const T& x, const T& y, const T& z);
 
-    static Matrix3d rotate(double deg, const T& x, const T& y, const T& z);
+    static Matrix3 rotate(double deg, const T& x, const T& y, const T& z);
 
-    static Matrix3d translate(const T& x, const T& y, const T& z);
+    static Matrix3 translate(const T& x, const T& y, const T& z);
     double static _radToDeg(double rad);
     double static _degToRad(double deg);
 
     // private:
-    static Matrix3d mul(const Matrix3d& a, const Matrix3d& b);
+    static Matrix3 mul(const Matrix3& a, const Matrix3& b);
     T x1, x2, x3, x4, y1, y2, y3, y4, z1, z2, z3, z4, w1, w2, w3, w4;
 };
 
 template<typename T>
-class Stack3d : public std::vector<Matrix3d<T>>
+class Stack3 : public std::vector<Matrix3<T>>
 {
 
 public:
-    using std::vector<Matrix3d<T>>::vector;
+    using std::vector<Matrix3<T>>::vector;
 
     void identity();
     void scale(const T& x, const T& y, const T& z);
@@ -62,9 +62,9 @@ public:
     }
 
     template<typename T>
-    void apply(const Stack3d<T>& stack);
+    void apply(const Stack3<T>& stack);
     template<typename T>
-    void apply(const Matrix3d<T>& matrix);
+    void apply(const Matrix3<T>& matrix);
 
     pod_T& operator[](std::size_t i)
     {
@@ -88,9 +88,9 @@ class CuVectors : public Vectors<pod_T>
 public:
     using Vectors<pod_T>::Vectors;
     template<typename T>
-    void apply(const Stack3d<T>& stack);
+    void apply(const Stack3<T>& stack);
     template<typename T>
-    void apply(const Matrix3d<T>& matrix);
+    void apply(const Matrix3<T>& matrix);
 };
 #endif
 #ifdef WITH_GOOPAX
@@ -105,9 +105,9 @@ public:
     {
     }
     template<typename T>
-    void apply(const Stack3d<T>& stack);
+    void apply(const Stack3<T>& stack);
     template<typename T>
-    void apply(const Matrix3d<T>& matrix);
+    void apply(const Matrix3<T>& matrix);
 
 protected:
     goopax::goopax_device dev;
@@ -126,26 +126,26 @@ protected:
 
 template<typename pod_T, typename tf>
 template<typename T>
-void Vectors<pod_T, tf>::apply(const Stack3d<T>& stack)
+void Vectors<pod_T, tf>::apply(const Stack3<T>& stack)
 {
     auto first = std::begin(stack);
     if (first != std::end(stack))
     {
 #if DEBUG
-        if (*first == Matrix3d<T>::identity())
+        if (*first == Matrix3<T>::identity())
             throw std::logic_error("multiplying identity matrix has performance penalty.");
         if (first->isSingular())
             throw std::logic_error("singular matrices are not invertible.");
 #endif
-        Matrix3d<T> all = *first;
-        std::for_each(++first, std::end(stack), [&all](const Matrix3d<T>& m) {
+        Matrix3<T> all = *first;
+        std::for_each(++first, std::end(stack), [&all](const Matrix3<T>& m) {
 #if DEBUG
-            if (m == Matrix3d<T>::identity())
+            if (m == Matrix3<T>::identity())
                 throw std::logic_error("multiplying identity matrix has performance penalty.");
             if (m.isSingular())
                 throw std::logic_error("singular matrices are not invertible.");
 #else
-            all = Matrix3d<T>::mul(all, m);
+            all = Matrix3<T>::mul(all, m);
 #endif
         });
         apply(all);
@@ -154,13 +154,13 @@ void Vectors<pod_T, tf>::apply(const Stack3d<T>& stack)
 #ifdef __CUDACC__
 template<typename pod_T>
 template<typename T>
-void CuVectors<pod_T>::apply(const Stack3d<T>& stack)
+void CuVectors<pod_T>::apply(const Stack3<T>& stack)
 {
     auto first = std::begin(stack);
     if (first != std::end(stack))
     {
-        Matrix3d<T> all = *first;
-        std::for_each(++first, std::end(stack), [&all](const Matrix3d<T>& m) { all = Matrix3d<T>::mul(all, m); });
+        Matrix3<T> all = *first;
+        std::for_each(++first, std::end(stack), [&all](const Matrix3<T>& m) { all = Matrix3<T>::mul(all, m); });
         apply(all);
     }
 }
@@ -168,13 +168,13 @@ void CuVectors<pod_T>::apply(const Stack3d<T>& stack)
 #ifdef WITH_GOOPAX
 template<typename pod_T>
 template<typename T>
-void GooVectors<pod_T>::apply(const Stack3d<T>& stack)
+void GooVectors<pod_T>::apply(const Stack3<T>& stack)
 {
     auto first = std::begin(stack);
     if (first != std::end(stack))
     {
-        Matrix3d<T> all = *first;
-        std::for_each(++first, std::end(stack), [&all](const Matrix3d<T>& m) { all = Matrix3d<T>::mul(all, m); });
+        Matrix3<T> all = *first;
+        std::for_each(++first, std::end(stack), [&all](const Matrix3<T>& m) { all = Matrix3<T>::mul(all, m); });
         apply(all);
     }
 }
@@ -182,7 +182,7 @@ void GooVectors<pod_T>::apply(const Stack3d<T>& stack)
 
 template<typename pod_T, typename tf>
 template<typename T>
-void Vectors<pod_T, tf>::apply(const Matrix3d<T>& m)
+void Vectors<pod_T, tf>::apply(const Matrix3<T>& m)
 {
     std::transform(&this->storage[0], &this->storage[0] + this->size(), &this->storage[0], [&m](pod_T& a) {
         pod_T value{ (m.x1 * a.x + m.x2 * a.y + m.x3 * a.z + m.x4 * 1),
@@ -193,11 +193,11 @@ void Vectors<pod_T, tf>::apply(const Matrix3d<T>& m)
 }
 #ifdef __CUDACC__
 template<typename T, typename pod_T>
-__global__ void cuMatVec(Matrix3d<T>* mu, pod_T* v)
+__global__ void cuMatVec(Matrix3<T>* mu, pod_T* v)
 {
     int i = threadIdx.x;
     pod_T a = v[i];
-    Matrix3d<T> m = mu[0];
+    Matrix3<T> m = mu[0];
     pod_T value{ (m.x1 * a.x + m.x2 * a.y + m.x3 * a.z + m.x4 * 1),
                  (m.y1 * a.x + m.y2 * a.y + m.y3 * a.z + m.y4 * 1),
                  (m.z1 * a.x + m.z2 * a.y + m.z3 * a.z + m.z4 * 1) };
@@ -205,9 +205,9 @@ __global__ void cuMatVec(Matrix3d<T>* mu, pod_T* v)
 }
 template<typename pod_T>
 template<typename T>
-void CuVectors<pod_T>::apply(const Matrix3d<T>& matrix)
+void CuVectors<pod_T>::apply(const Matrix3<T>& matrix)
 {
-    Matrix3d<T>* matrix_;
+    Matrix3<T>* matrix_;
     pod_T* vectors_;
     cudaMalloc(&matrix_, sizeof(matrix));
     cudaMalloc(&vectors_, this->size() * sizeof(pod_T));
@@ -221,7 +221,7 @@ void CuVectors<pod_T>::apply(const Matrix3d<T>& matrix)
 #endif
 #ifdef WITH_GOOPAX
 template<typename T, typename pod_T>
-void gooMatVec(const Matrix3d<T>& m, pod_T& a)
+void gooMatVec(const Matrix3<T>& m, pod_T& a)
 {
     typename std::remove_reference<decltype(a)>::type value{};
     // auto value = goopax::make_gpu<pod_T>{};
@@ -234,7 +234,7 @@ void gooMatVec(const Matrix3d<T>& m, pod_T& a)
 }
 template<typename pod_T>
 template<typename T>
-void GooVectors<pod_T>::apply(const Matrix3d<T>& m)
+void GooVectors<pod_T>::apply(const Matrix3<T>& m)
 {
     auto k = goopax::kernel(dev, [&](goopax::resource<pod_T>& v) {
         goopax::gpu_for_global(0, this->size(), [&m, &v](goopax::gpu_uint i) { gooMatVec(m, v[i]); });
@@ -244,14 +244,14 @@ void GooVectors<pod_T>::apply(const Matrix3d<T>& m)
 #endif
 
 template<typename T>
-Matrix3d<T> Matrix3d<T>::identity()
+Matrix3<T> Matrix3<T>::identity()
 {
-    auto m = Matrix3d<T>{ 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
+    auto m = Matrix3<T>{ 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
     return m;
 }
 
 template<typename T>
-T Matrix3d<T>::det()
+T Matrix3<T>::det()
 {
     auto det =
         -x2 * y3 * z4 * w1 + x2 * y4 * z3 * w1 + x3 * y2 * z4 * w1 - x3 * y4 * z2 * w1
@@ -264,7 +264,7 @@ T Matrix3d<T>::det()
 }
 
 template<typename T>
-bool Matrix3d<T>::isSingular()
+bool Matrix3<T>::isSingular()
 {
 #if DEBUG
     return (det() == 0);
@@ -274,9 +274,9 @@ bool Matrix3d<T>::isSingular()
 }
 
 template<typename T>
-Matrix3d<T> Matrix3d<T>::scale(const T& x, const T& y, const T& z)
+Matrix3<T> Matrix3<T>::scale(const T& x, const T& y, const T& z)
 {
-    auto m = Matrix3d<T>{ x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1 };
+    auto m = Matrix3<T>{ x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1 };
     return m;
 }
 
@@ -289,11 +289,11 @@ Matrix2d<T> Matrix2d<T>::rotate(double deg)
 }*/
 
 template<typename T>
-Matrix3d<T> Matrix3d<T>::rotate(double deg, const T& x, const T& y, const T& z)
+Matrix3<T> Matrix3<T>::rotate(double deg, const T& x, const T& y, const T& z)
 {
     double rad = _degToRad(deg);
     double f = 1 - cos(rad);
-    auto m = Matrix3d<T>{ x * x * f + cos(rad),
+    auto m = Matrix3<T>{ x * x * f + cos(rad),
                           y * x * f + z * sin(rad),
                           z * x * f - y * sin(rad),
                           0,
@@ -313,25 +313,25 @@ Matrix3d<T> Matrix3d<T>::rotate(double deg, const T& x, const T& y, const T& z)
 }
 
 template<typename T>
-Matrix3d<T> Matrix3d<T>::translate(const T& x, const T& y, const T& z)
+Matrix3<T> Matrix3<T>::translate(const T& x, const T& y, const T& z)
 {
-    auto m = Matrix3d<T>{ 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1 };
+    auto m = Matrix3<T>{ 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1 };
     return m;
 }
 
 template<typename T>
-double Matrix3d<T>::_radToDeg(double rad)
+double Matrix3<T>::_radToDeg(double rad)
 {
     return rad / (M_PI / 180);
 }
 template<typename T>
-double Matrix3d<T>::_degToRad(double deg)
+double Matrix3<T>::_degToRad(double deg)
 {
     return deg * (M_PI / 180);
 }
 
 template<typename T>
-bool operator==(const Matrix3d<T>& a, const Matrix3d<T>& b)
+bool operator==(const Matrix3<T>& a, const Matrix3<T>& b)
 {
     return a.x1 == b.x1 && a.x2 == b.x2 && a.x3 == b.x3 && a.x4 == b.x4 && a.y1 == b.y1 && a.y2 == b.y2 && a.y3 == b.y3
            && a.y4 == b.y4 && a.z1 == b.z1 && a.z2 == b.z2 && a.z3 == b.z3 && a.z4 == b.z4 && a.w1 == b.w1
@@ -356,9 +356,9 @@ Matrix2d<T> Matrix2d<T>::mul(const Matrix2d<T>& a, const Matrix2d<T>& b)
 }*/
 
 template<typename T>
-Matrix3d<T> Matrix3d<T>::mul(const Matrix3d<T>& a, const Matrix3d<T>& b)
+Matrix3<T> Matrix3<T>::mul(const Matrix3<T>& a, const Matrix3<T>& b)
 {
-    auto m = Matrix3d<T>{
+    auto m = Matrix3<T>{
         a.x1 * b.x1 + a.y1 * b.x2 + a.z1 * b.x3 + a.w1 * b.x4, a.x1 * b.y1 + a.y1 * b.y2 + a.z1 * b.y3 + a.w1 * b.y4,
         a.x1 * b.z1 + a.y1 * b.z2 + a.z1 * b.z3 + a.w1 * b.z4, a.x1 * b.w1 + a.y1 * b.w2 + a.z1 * b.w3 + a.w1 * b.w4,
         a.x2 * b.x1 + a.y2 * b.x2 + a.z2 * b.x3 + a.w2 * b.x4, a.x2 * b.y1 + a.y2 * b.y2 + a.z2 * b.y3 + a.w2 * b.y4,
@@ -370,30 +370,30 @@ Matrix3d<T> Matrix3d<T>::mul(const Matrix3d<T>& a, const Matrix3d<T>& b)
 }
 
 template<typename T>
-void Stack3d<T>::identity()
+void Stack3<T>::identity()
 {
     this->clear();
 }
 
 template<typename T>
-void Stack3d<T>::scale(const T& x, const T& y, const T& z)
+void Stack3<T>::scale(const T& x, const T& y, const T& z)
 {
     if (!((1 == x) && (1 == y) && (1 == z)))
-        this->push_back(Matrix3d<T>::scale(x, y, z));
+        this->push_back(Matrix3<T>::scale(x, y, z));
 }
 
 template<typename T>
-void Stack3d<T>::rotate(double deg, const T& x, const T& y, const T& z)
+void Stack3<T>::rotate(double deg, const T& x, const T& y, const T& z)
 {
     if (!(deg == 0))
-        this->push_back(Matrix3d<T>::rotate(deg, x, y, z));
+        this->push_back(Matrix3<T>::rotate(deg, x, y, z));
 }
 
 template<typename T>
-void Stack3d<T>::translate(const T& x, const T& y, const T& z)
+void Stack3<T>::translate(const T& x, const T& y, const T& z)
 {
     if (!((0 == x) && (0 == y) && (0 == z)))
-        this->push_back(Matrix3d<T>::translate(x, y, z));
+        this->push_back(Matrix3<T>::translate(x, y, z));
 }
 
 // POD
@@ -443,9 +443,9 @@ int main()
     using D = std::vector<Vector3d<T>>;
     using C1 = Vectors<Vector3d<T>>;
 #if DEBUG
-    auto st2 = Stack3d<T>();
-    // st2.push_back(Matrix3d<T>{ 1, 2, 0, 0, 2, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 });
-    // st2.push_back(Matrix3d<T>{ 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 });
+    auto st2 = Stack3<T>();
+    // st2.push_back(Matrix3<T>{ 1, 2, 0, 0, 2, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 });
+    // st2.push_back(Matrix3<T>{ 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 });
     auto test = D(1);
     test[0] = Vector3d<T>{ 1, 0, 0 };
     auto test_1 = C1(test.data(), std::size(test));
@@ -457,7 +457,7 @@ int main()
 #ifdef WITH_GOOPAX
     using C3 = GooVectors<Vector3d<T>>;
 #endif
-    auto st = Stack3d<T>();
+    auto st = Stack3<T>();
     st.identity();
     // st.scale(2, 2);
 
@@ -501,7 +501,7 @@ int main()
 
     auto middle1 = _data_sink[0];
     auto middle2 = _data_sink[1];
-    double angle2 = Matrix3d<T>::_radToDeg(atan2((middle2.x - middle1.y), (middle2.x - middle1.y)));
+    double angle2 = Matrix3<T>::_radToDeg(atan2((middle2.x - middle1.y), (middle2.x - middle1.y)));
     // glRotatef(-angle2, 0.0f, 0.0f, 1.0f);
     st.rotate(-angle2, 0, 0, 1);
     st.translate(-middle1.x, -middle1.y, -middle1.z);

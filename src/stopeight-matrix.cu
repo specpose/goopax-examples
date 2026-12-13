@@ -13,34 +13,34 @@
 
 /* Col Major 2D*/
 template<typename T>
-struct Matrix2d
+struct Matrix2
 {
     // public:
-    static Matrix2d identity();
+    static Matrix2 identity();
 
     T det();
 
     bool isSingular();
 
-    static Matrix2d scale(const T& x, const T& y);
+    static Matrix2 scale(const T& x, const T& y);
 
-    static Matrix2d rotate(double deg);
+    static Matrix2 rotate(double deg);
 
-    static Matrix2d translate(const T& x, const T& y);
+    static Matrix2 translate(const T& x, const T& y);
     double static _radToDeg(double rad);
     double static _degToRad(double deg);
 
     // private:
-    static Matrix2d mul(const Matrix2d& a, const Matrix2d& b);
+    static Matrix2 mul(const Matrix2& a, const Matrix2& b);
     T x1, x2, x3, y1, y2, y3, z1, z2, z3;
 };
 
 template<typename T>
-class Stack2d : public std::vector<Matrix2d<T>>
+class Stack2 : public std::vector<Matrix2<T>>
 {
 
 public:
-    using std::vector<Matrix2d<T>>::vector;
+    using std::vector<Matrix2<T>>::vector;
 
     void identity();
     void scale(const T& x, const T& y);
@@ -62,9 +62,9 @@ public:
     }
 
     template<typename T>
-    void apply(const Stack2d<T>& stack);
+    void apply(const Stack2<T>& stack);
     template<typename T>
-    void apply(const Matrix2d<T>& matrix);
+    void apply(const Matrix2<T>& matrix);
 
     pod_T& operator[](std::size_t i)
     {
@@ -88,9 +88,9 @@ class CuVectors : public Vectors<pod_T>
 public:
     using Vectors<pod_T>::Vectors;
     template<typename T>
-    void apply(const Stack2d<T>& stack);
+    void apply(const Stack2<T>& stack);
     template<typename T>
-    void apply(const Matrix2d<T>& matrix);
+    void apply(const Matrix2<T>& matrix);
 };
 #endif
 #ifdef WITH_GOOPAX
@@ -105,9 +105,9 @@ public:
     {
     }
     template<typename T>
-    void apply(const Stack2d<T>& stack);
+    void apply(const Stack2<T>& stack);
     template<typename T>
-    void apply(const Matrix2d<T>& matrix);
+    void apply(const Matrix2<T>& matrix);
 
 protected:
     goopax::goopax_device dev;
@@ -126,26 +126,26 @@ protected:
 
 template<typename pod_T, typename tf>
 template<typename T>
-void Vectors<pod_T, tf>::apply(const Stack2d<T>& stack)
+void Vectors<pod_T, tf>::apply(const Stack2<T>& stack)
 {
     auto first = std::begin(stack);
     if (first != std::end(stack))
     {
 #if DEBUG
-        if (*first == Matrix2d<T>::identity())
+        if (*first == Matrix2<T>::identity())
             throw std::logic_error("multiplying identity matrix has performance penalty.");
         if (first->isSingular())
             throw std::logic_error("singular matrices are not invertible.");
 #endif
-        Matrix2d<T> all = *first;
-        std::for_each(++first, std::end(stack), [&all](const Matrix2d<T>& m) {
+        Matrix2<T> all = *first;
+        std::for_each(++first, std::end(stack), [&all](const Matrix2<T>& m) {
 #if DEBUG
-            if (m == Matrix2d<T>::identity())
+            if (m == Matrix2<T>::identity())
                 throw std::logic_error("multiplying identity matrix has performance penalty.");
             if (m.isSingular())
                 throw std::logic_error("singular matrices are not invertible.");
 #else
-            all = Matrix2d<T>::mul(all, m);
+            all = Matrix2<T>::mul(all, m);
 #endif
         });
         apply(all);
@@ -154,13 +154,13 @@ void Vectors<pod_T, tf>::apply(const Stack2d<T>& stack)
 #ifdef __CUDACC__
 template<typename pod_T>
 template<typename T>
-void CuVectors<pod_T>::apply(const Stack2d<T>& stack)
+void CuVectors<pod_T>::apply(const Stack2<T>& stack)
 {
     auto first = std::begin(stack);
     if (first != std::end(stack))
     {
-        Matrix2d<T> all = *first;
-        std::for_each(++first, std::end(stack), [&all](const Matrix2d<T>& m) { all = Matrix2d<T>::mul(all, m); });
+        Matrix2<T> all = *first;
+        std::for_each(++first, std::end(stack), [&all](const Matrix2<T>& m) { all = Matrix2<T>::mul(all, m); });
         apply(all);
     }
 }
@@ -168,13 +168,13 @@ void CuVectors<pod_T>::apply(const Stack2d<T>& stack)
 #ifdef WITH_GOOPAX
 template<typename pod_T>
 template<typename T>
-void GooVectors<pod_T>::apply(const Stack2d<T>& stack)
+void GooVectors<pod_T>::apply(const Stack2<T>& stack)
 {
     auto first = std::begin(stack);
     if (first != std::end(stack))
     {
-        Matrix2d<T> all = *first;
-        std::for_each(++first, std::end(stack), [&all](const Matrix2d<T>& m) { all = Matrix2d<T>::mul(all, m); });
+        Matrix2<T> all = *first;
+        std::for_each(++first, std::end(stack), [&all](const Matrix2<T>& m) { all = Matrix2<T>::mul(all, m); });
         apply(all);
     }
 }
@@ -183,7 +183,7 @@ void GooVectors<pod_T>::apply(const Stack2d<T>& stack)
 /*
 template<typename pod_T, typename tf>
 template<typename T>
-void Vectors<pod_T, tf>::apply3(Matrix2d<T>& m)
+void Vectors<pod_T, tf>::apply2_3(Matrix2<T>& m)
 {
     std::transform(&this->storage[0], &this->storage[0] + this->size(), &this->storage[0], [&m](pod_T& a) {
         pod_T value{ (m.x1 * a.x + m.x2 * a.y + m.x3 * a.z),
@@ -195,7 +195,7 @@ void Vectors<pod_T, tf>::apply3(Matrix2d<T>& m)
 */
 template<typename pod_T, typename tf>
 template<typename T>
-void Vectors<pod_T, tf>::apply(const Matrix2d<T>& m)
+void Vectors<pod_T, tf>::apply(const Matrix2<T>& m)
 {
     std::transform(&this->storage[0], &this->storage[0] + this->size(), &this->storage[0], [&m](pod_T& a) {
         pod_T value{ (m.x1 * a.x + m.x2 * a.y + m.x3 * 1), (m.y1 * a.x + m.y2 * a.y + m.y3 * 1) };
@@ -204,19 +204,19 @@ void Vectors<pod_T, tf>::apply(const Matrix2d<T>& m)
 }
 #ifdef __CUDACC__
 template<typename T, typename pod_T>
-__global__ void cuMatVec(Matrix2d<T>* mu, pod_T* v)
+__global__ void cuMatVec(Matrix2<T>* mu, pod_T* v)
 {
     int i = threadIdx.x;
     pod_T a = v[i];
-    Matrix2d<T> m = mu[0];
+    Matrix2<T> m = mu[0];
     pod_T value{ (m.x1 * a.x + m.x2 * a.y + m.x3 * 1), (m.y1 * a.x + m.y2 * a.y + m.y3 * 1) };
     v[i] = value;
 }
 template<typename pod_T>
 template<typename T>
-void CuVectors<pod_T>::apply(const Matrix2d<T>& matrix)
+void CuVectors<pod_T>::apply(const Matrix2<T>& matrix)
 {
-    Matrix2d<T>* matrix_;
+    Matrix2<T>* matrix_;
     pod_T* vectors_;
     cudaMalloc(&matrix_, sizeof(matrix));
     cudaMalloc(&vectors_, this->size() * sizeof(pod_T));
@@ -230,7 +230,7 @@ void CuVectors<pod_T>::apply(const Matrix2d<T>& matrix)
 #endif
 #ifdef WITH_GOOPAX
 template<typename T, typename pod_T>
-void gooMatVec(const Matrix2d<T>& m, pod_T& a)
+void gooMatVec(const Matrix2<T>& m, pod_T& a)
 {
     typename std::remove_reference<decltype(a)>::type value{};
     // auto value = goopax::make_gpu<pod_T>{};
@@ -242,7 +242,7 @@ void gooMatVec(const Matrix2d<T>& m, pod_T& a)
 }
 template<typename pod_T>
 template<typename T>
-void GooVectors<pod_T>::apply(const Matrix2d<T>& m)
+void GooVectors<pod_T>::apply(const Matrix2<T>& m)
 {
     auto k = goopax::kernel(dev, [&](goopax::resource<pod_T>& v) {
         goopax::gpu_for_global(0, this->size(), [&m, &v](goopax::gpu_uint i) { gooMatVec(m, v[i]); });
@@ -252,21 +252,21 @@ void GooVectors<pod_T>::apply(const Matrix2d<T>& m)
 #endif
 
 template<typename T>
-Matrix2d<T> Matrix2d<T>::identity()
+Matrix2<T> Matrix2<T>::identity()
 {
-    auto m = Matrix2d<T>{ 1, 0, 0, 0, 1, 0, 0, 0, 1 };
+    auto m = Matrix2<T>{ 1, 0, 0, 0, 1, 0, 0, 0, 1 };
     return m;
 }
 
 template<typename T>
-T Matrix2d<T>::det()
+T Matrix2<T>::det()
 {
     auto det = x1 * y2 * z3 + y1 * z2 * x3 + z1 * x2 * y3 - x1 * z2 * x3 - y1 * x2 * z3 - z1 * y2 * x3;
     return det;
 }
 
 template<typename T>
-bool Matrix2d<T>::isSingular()
+bool Matrix2<T>::isSingular()
 {
 #if DEBUG
     return (det() == 0);
@@ -276,49 +276,49 @@ bool Matrix2d<T>::isSingular()
 }
 
 template<typename T>
-Matrix2d<T> Matrix2d<T>::scale(const T& x, const T& y)
+Matrix2<T> Matrix2<T>::scale(const T& x, const T& y)
 {
-    auto m = Matrix2d<T>{ x, 0, 0, 0, y, 0, 0, 0, 1 };
+    auto m = Matrix2<T>{ x, 0, 0, 0, y, 0, 0, 0, 1 };
     return m;
 }
 
 template<typename T>
-Matrix2d<T> Matrix2d<T>::rotate(double deg)
+Matrix2<T> Matrix2<T>::rotate(double deg)
 {
     T rad = _degToRad(deg);
-    auto m = Matrix2d<T>{ cos(rad), sin(rad), 0, -sin(rad), cos(rad), 0, 0, 0, 1 };
+    auto m = Matrix2<T>{ cos(rad), sin(rad), 0, -sin(rad), cos(rad), 0, 0, 0, 1 };
     return m;
 }
 
 template<typename T>
-Matrix2d<T> Matrix2d<T>::translate(const T& x, const T& y)
+Matrix2<T> Matrix2<T>::translate(const T& x, const T& y)
 {
-    auto m = Matrix2d<T>{ 1, 0, 0, 0, 1, 0, x, y, 1 };
+    auto m = Matrix2<T>{ 1, 0, 0, 0, 1, 0, x, y, 1 };
     return m;
 }
 
 template<typename T>
-double Matrix2d<T>::_radToDeg(double rad)
+double Matrix2<T>::_radToDeg(double rad)
 {
     return rad / (M_PI / 180);
 }
 template<typename T>
-double Matrix2d<T>::_degToRad(double deg)
+double Matrix2<T>::_degToRad(double deg)
 {
     return deg * (M_PI / 180);
 }
 
 template<typename T>
-bool operator==(const Matrix2d<T>& a, const Matrix2d<T>& b)
+bool operator==(const Matrix2<T>& a, const Matrix2<T>& b)
 {
     return a.x1 == b.x1 && a.x2 == b.x2 && a.x3 == b.x3 && a.y1 == b.y1 && a.y2 == b.y2 && a.y3 == b.y3 && a.z1 == b.z1
            && a.z2 == b.z2 && a.z3 == b.z3;
 }
 
 template<typename T>
-Matrix2d<T> Matrix2d<T>::mul(const Matrix2d<T>& a, const Matrix2d<T>& b)
+Matrix2<T> Matrix2<T>::mul(const Matrix2<T>& a, const Matrix2<T>& b)
 {
-    auto m = Matrix2d<T>{
+    auto m = Matrix2<T>{
         a.x1 * b.x1 + a.y1 * b.x2 + a.z1 * b.x3, // c00
         a.x1 * b.y1 + a.y1 * b.y2 + a.z1 * b.y3, // c01
         a.x1 * b.z1 + a.y1 * b.z2 + a.z1 * b.z3, // c02
@@ -333,30 +333,30 @@ Matrix2d<T> Matrix2d<T>::mul(const Matrix2d<T>& a, const Matrix2d<T>& b)
 }
 
 template<typename T>
-void Stack2d<T>::identity()
+void Stack2<T>::identity()
 {
     this->clear();
 }
 
 template<typename T>
-void Stack2d<T>::scale(const T& x, const T& y)
+void Stack2<T>::scale(const T& x, const T& y)
 {
     if (!((1 == x) && (1 == y)))
-        this->push_back(Matrix2d<T>::scale(x, y));
+        this->push_back(Matrix2<T>::scale(x, y));
 }
 
 template<typename T>
-void Stack2d<T>::rotate(double deg)
+void Stack2<T>::rotate(double deg)
 {
     if (!(deg == 0))
-        this->push_back(Matrix2d<T>::rotate(deg));
+        this->push_back(Matrix2<T>::rotate(deg));
 }
 
 template<typename T>
-void Stack2d<T>::translate(const T& x, const T& y)
+void Stack2<T>::translate(const T& x, const T& y)
 {
     if (!((0 == x) && (0 == y)))
-        this->push_back(Matrix2d<T>::translate(x, y));
+        this->push_back(Matrix2<T>::translate(x, y));
 }
 
 // POD
@@ -405,9 +405,9 @@ int main()
     using D = std::vector<Vector2d<T>>;
     using C1 = Vectors<Vector2d<T>>;
 #if DEBUG
-    auto st2 = Stack2d<T>();
-    // st2.push_back(Matrix2d<T>{ 1, 2, 0, 2, 4, 0, 0, 0, 0 });
-    // st2.push_back(Matrix2d<T>{ 1, 0, 0, 0, 1, 0, 0, 0, 1 });
+    auto st2 = Stack2<T>();
+    // st2.push_back(Matrix2<T>{ 1, 2, 0, 2, 4, 0, 0, 0, 0 });
+    // st2.push_back(Matrix2<T>{ 1, 0, 0, 0, 1, 0, 0, 0, 1 });
     auto test = D(1);
     test[0] = Vector2d<T>{ 1, 0 };
     auto test_1 = C1(test.data(), std::size(test));
@@ -419,7 +419,7 @@ int main()
 #ifdef WITH_GOOPAX
     using C3 = GooVectors<Vector2d<T>>;
 #endif
-    auto st = Stack2d<T>();
+    auto st = Stack2<T>();
     st.identity();
     // st.scale(2, 2);
 
@@ -463,7 +463,7 @@ int main()
 
     auto middle1 = _data_sink[0];
     auto middle2 = _data_sink[1];
-    double angle2 = Matrix2d<T>::_radToDeg(atan2((middle2.x - middle1.y), (middle2.x - middle1.y)));
+    double angle2 = Matrix2<T>::_radToDeg(atan2((middle2.x - middle1.y), (middle2.x - middle1.y)));
     // glRotatef(-angle2, 0.0f, 0.0f, 1.0f);
     st.rotate(-angle2);
     st.translate(-middle1.x, -middle1.y);
