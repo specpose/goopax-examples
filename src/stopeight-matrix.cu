@@ -393,10 +393,11 @@ int main()
     using T = double;
     using V = Vector2<T>;
     using M = Matrix2<T>;
+    using S = Stack2<T>;
     using D = std::vector<V>;
     using C1 = Vectors<V>;
 #if DEBUG
-    auto st2 = Stack2<T>();
+    auto st2 = S();
     // st2.push_back(M{ 1, 2, 0, 2, 4, 0, 0, 0, 0 });
     // st2.push_back(M{ 1, 0, 0, 0, 1, 0, 0, 0, 1 });
     auto test = D(1);
@@ -410,7 +411,7 @@ int main()
 #ifdef WITH_GOOPAX
     using C3 = GooVectors<V>;
 #endif
-    auto st = Stack2<T>();
+    auto st = S();
     st.identity();
     // st.scale(2, 2);
 
