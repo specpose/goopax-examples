@@ -415,22 +415,24 @@ std::ostream& operator<<(std::ostream& os, const Vector3<T>& v)
 int main()
 {
     using T = double;
-    using D = std::vector<Vector3<T>>;
-    using C1 = Vectors<Vector3<T>>;
+    using V = Vector3<T>;
+    using M = Matrix3<T>;
+    using D = std::vector<V>;
+    using C1 = Vectors<V>;
 #if DEBUG
     auto st2 = Stack3<T>();
-    // st2.push_back(Matrix3<T>{ 1, 2, 0, 0, 2, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 });
-    // st2.push_back(Matrix3<T>{ 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 });
+    // st2.push_back(M{ 1, 2, 0, 0, 2, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 });
+    // st2.push_back(M{ 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 });
     auto test = D(1);
-    test[0] = Vector3<T>{ 1, 0, 0 };
+    test[0] = V{ 1, 0, 0 };
     auto test_1 = C1(test.data(), std::size(test));
     test_1.apply(st2);
 #endif
 #ifdef __CUDACC__
-    using C2 = CuVectors<Vector3<T>>;
+    using C2 = CuVectors<V>;
 #endif
 #ifdef WITH_GOOPAX
-    using C3 = GooVectors<Vector3<T>>;
+    using C3 = GooVectors<V>;
 #endif
     auto st = Stack3<T>();
     st.identity();
@@ -438,11 +440,11 @@ int main()
 
     auto sq = D(5);
     T square = 0.5;
-    sq[0] = Vector3<T>{ square, square, 0 };
-    sq[1] = Vector3<T>{ -square, square, 0 };
-    sq[2] = Vector3<T>{ -square, -square, 0 };
-    sq[3] = Vector3<T>{ square, -square, 0 };
-    sq[4] = Vector3<T>{ square, square, 0 };
+    sq[0] = V{ square, square, 0 };
+    sq[1] = V{ -square, square, 0 };
+    sq[2] = V{ -square, -square, 0 };
+    sq[3] = V{ square, -square, 0 };
+    sq[4] = V{ square, square, 0 };
     auto sq_copy = sq;
     auto sq_1 = C1(sq_copy.data(), std::size(sq_copy));
     sq_1.apply(st);
@@ -462,9 +464,9 @@ int main()
     // drawVectors(sq);
     std::cout << std::endl;
 
-    auto v1 = Vector3<T>{ 1, 0, 0 };
-    auto v2 = Vector3<T>{ sqrt(2) / 2, sqrt(2) / 2, 0 };
-    auto v3 = Vector3<T>{ 0, 1, 0 };
+    auto v1 = V{ 1, 0, 0 };
+    auto v2 = V{ sqrt(2) / 2, sqrt(2) / 2, 0 };
+    auto v3 = V{ 0, 1, 0 };
     auto _data_sink = D(3);
     _data_sink[0] = v1;
     _data_sink[1] = v1 + v2;
@@ -476,15 +478,15 @@ int main()
 
     auto middle1 = _data_sink[0];
     auto middle2 = _data_sink[1];
-    double angle2 = Matrix3<T>::_radToDeg(atan2((middle2.x - middle1.y), (middle2.x - middle1.y)));
+    double angle2 = M::_radToDeg(atan2((middle2.x - middle1.y), (middle2.x - middle1.y)));
     // glRotatef(-angle2, 0.0f, 0.0f, 1.0f);
     st.rotate(-angle2, 0, 0, 1);
     st.translate(-middle1.x, -middle1.y, -middle1.z);
 
     // middle marker
     auto mid = D(2);
-    mid[0] = Vector3<T>{ middle1.x, middle1.y, middle1.z };
-    mid[1] = Vector3<T>{ middle2.x, middle2.y, middle2.z };
+    mid[0] = V{ middle1.x, middle1.y, middle1.z };
+    mid[1] = V{ middle2.x, middle2.y, middle2.z };
     auto mid_copy = mid;
     auto mid_1 = C1(mid_copy.data(), std::size(mid_copy));
     mid_1.apply(st);
@@ -505,10 +507,10 @@ int main()
     std::cout << std::endl;
 
     auto vecs = D(left.size() + 1);
-    vecs[0] = Vector3<T>{ 0, 0, 0 };
+    vecs[0] = V{ 0, 0, 0 };
     for (int i = 1; i < vecs.size(); i++)
     {
-        vecs[i] = Vector3<T>{ left[i - 1].x, left[i - 1].y, left[i - 1].z };
+        vecs[i] = V{ left[i - 1].x, left[i - 1].y, left[i - 1].z };
     }
     auto vecs_copy = vecs;
     auto vecs_1 = C1(vecs_copy.data(), std::size(vecs_copy));
