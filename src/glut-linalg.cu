@@ -31,9 +31,11 @@ struct Matrix3
     double static _degToRad(double deg);
 
     // private:
-    static Matrix3 mul(const Matrix3& a, const Matrix3& b);
     T x1, x2, x3, x4, y1, y2, y3, y4, z1, z2, z3, z4, w1, w2, w3, w4;
 };
+
+template<typename T>
+Matrix3<T> operator*(const Matrix3<T>& a, const Matrix3<T>& b);
 
 template<typename T>
 class Stack3 : public std::vector<Matrix3<T>>
@@ -145,7 +147,7 @@ void Vectors<pod_T, tf>::apply(const Stack3<T>& stack)
             if (m.isSingular())
                 throw std::logic_error("singular matrices are not invertible.");
 #else
-            all = Matrix3<T>::mul(all, m);
+            all = all * m;
 #endif
         });
         apply(all);
@@ -160,7 +162,7 @@ void CuVectors<pod_T>::apply(const Stack3<T>& stack)
     if (first != std::end(stack))
     {
         Matrix3<T> all = *first;
-        std::for_each(++first, std::end(stack), [&all](const Matrix3<T>& m) { all = Matrix3<T>::mul(all, m); });
+        std::for_each(++first, std::end(stack), [&all](const Matrix3<T>& m) { all = all * m; });
         apply(all);
     }
 }
@@ -174,7 +176,7 @@ void GooVectors<pod_T>::apply(const Stack3<T>& stack)
     if (first != std::end(stack))
     {
         Matrix3<T> all = *first;
-        std::for_each(++first, std::end(stack), [&all](const Matrix3<T>& m) { all = Matrix3<T>::mul(all, m); });
+        std::for_each(++first, std::end(stack), [&all](const Matrix3<T>& m) { all = all * m; });
         apply(all);
     }
 }
@@ -331,7 +333,7 @@ bool operator==(const Matrix3<T>& a, const Matrix3<T>& b)
 }
 
 template<typename T>
-Matrix3<T> Matrix3<T>::mul(const Matrix3<T>& a, const Matrix3<T>& b)
+Matrix3<T> operator*(const Matrix3<T>& a, const Matrix3<T>& b)
 {
     auto m = Matrix3<T>{
         a.x1 * b.x1 + a.y1 * b.x2 + a.z1 * b.x3 + a.w1 * b.x4, a.x1 * b.y1 + a.y1 * b.y2 + a.z1 * b.y3 + a.w1 * b.y4,
