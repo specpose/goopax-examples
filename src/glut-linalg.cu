@@ -331,9 +331,9 @@ bool operator==(const Matrix3<T>& a, const Matrix3<T>& b)
 }
 
 /* template<typename T>
-Matrix2d<T> Matrix2d<T>::mul(const Matrix2d<T>& a, const Matrix2d<T>& b)
+Matrix2<T> Matrix2<T>::mul(const Matrix2<T>& a, const Matrix2<T>& b)
 {
-    auto m = Matrix2d<T>{
+    auto m = Matrix2<T>{
         a.x1 * b.x1 + a.y1 * b.x2 + a.z1 * b.x3, // c00
         a.x1 * b.y1 + a.y1 * b.y2 + a.z1 * b.y3, // c01
         a.x1 * b.z1 + a.y1 * b.z2 + a.z1 * b.z3, // c02
