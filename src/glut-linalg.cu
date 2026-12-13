@@ -18,9 +18,9 @@ struct Matrix3
     // public:
     static Matrix3 identity();
 
-    T det();
+    T det() const;
 
-    bool isSingular();
+    bool isSingular() const;
 
     static Matrix3 scale(const T& x, const T& y, const T& z);
 
@@ -251,7 +251,7 @@ Matrix3<T> Matrix3<T>::identity()
 }
 
 template<typename T>
-T Matrix3<T>::det()
+T Matrix3<T>::det() const
 {
     auto det =
         -x2 * y3 * z4 * w1 + x2 * y4 * z3 * w1 + x3 * y2 * z4 * w1 - x3 * y4 * z2 * w1
@@ -264,7 +264,7 @@ T Matrix3<T>::det()
 }
 
 template<typename T>
-bool Matrix3<T>::isSingular()
+bool Matrix3<T>::isSingular() const
 {
 #if DEBUG
     return (det() == 0);
