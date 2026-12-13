@@ -180,19 +180,6 @@ void GooVectors<pod_T>::apply(const Stack2<T>& stack)
 }
 #endif
 
-/*
-template<typename pod_T, typename tf>
-template<typename T>
-void Vectors<pod_T, tf>::apply2_3(Matrix2<T>& m)
-{
-    std::transform(&this->storage[0], &this->storage[0] + this->size(), &this->storage[0], [&m](pod_T& a) {
-        pod_T value{ (m.x1 * a.x + m.x2 * a.y + m.x3 * a.z),
-                     (m.y1 * a.x + m.y2 * a.y + m.y3 * a.z),
-                     (m.z1 * a.x + m.z2 * a.y + m.z3 * a.z) };
-        return value;
-    });
-}
-*/
 template<typename pod_T, typename tf>
 template<typename T>
 void Vectors<pod_T, tf>::apply(const Matrix2<T>& m)
