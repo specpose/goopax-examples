@@ -348,36 +348,36 @@ void Stack2<T>::translate(const T& x, const T& y)
 
 // POD
 template<typename T>
-struct Vector2d
+struct Vector2
 {
     T x, y;
 };
 #ifdef WITH_GOOPAX
-GOOPAX_PREPARE_STRUCT(Vector2d)
+GOOPAX_PREPARE_STRUCT(Vector2)
 /* namespace goopax
 {
     template<typename T>
-    struct goopax_struct_type<Vector2d<T>>
+    struct goopax_struct_type<Vector2<T>>
     {
         using type = T;
     };
     template<typename T, typename X>
-    struct goopax_struct_changetype<Vector2d<T>, X>
+    struct goopax_struct_changetype<Vector2<T>, X>
     {
-        using type = Vector2d< typename goopax_struct_changetype<T, X>::type >;
+        using type = Vector2< typename goopax_struct_changetype<T, X>::type >;
     };
 }*/
 #endif
 template<typename T>
-Vector2d<T> operator+(const Vector2d<T>& a, const Vector2d<T>& b)
+Vector2<T> operator+(const Vector2<T>& a, const Vector2<T>& b)
 {
-    auto c = Vector2d<T>{};
+    auto c = Vector2<T>{};
     c.x = a.x + b.x;
     c.y = a.y + b.y;
     return c;
 };
 template<typename T>
-std::ostream& operator<<(std::ostream& os, const Vector2d<T>& v)
+std::ostream& operator<<(std::ostream& os, const Vector2<T>& v)
 {
     os << "(";
     os << v.x << ",";
@@ -389,22 +389,22 @@ std::ostream& operator<<(std::ostream& os, const Vector2d<T>& v)
 int main()
 {
     using T = double;
-    using D = std::vector<Vector2d<T>>;
-    using C1 = Vectors<Vector2d<T>>;
+    using D = std::vector<Vector2<T>>;
+    using C1 = Vectors<Vector2<T>>;
 #if DEBUG
     auto st2 = Stack2<T>();
     // st2.push_back(Matrix2<T>{ 1, 2, 0, 2, 4, 0, 0, 0, 0 });
     // st2.push_back(Matrix2<T>{ 1, 0, 0, 0, 1, 0, 0, 0, 1 });
     auto test = D(1);
-    test[0] = Vector2d<T>{ 1, 0 };
+    test[0] = Vector2<T>{ 1, 0 };
     auto test_1 = C1(test.data(), std::size(test));
     test_1.apply(st2);
 #endif
 #ifdef __CUDACC__
-    using C2 = CuVectors<Vector2d<T>>;
+    using C2 = CuVectors<Vector2<T>>;
 #endif
 #ifdef WITH_GOOPAX
-    using C3 = GooVectors<Vector2d<T>>;
+    using C3 = GooVectors<Vector2<T>>;
 #endif
     auto st = Stack2<T>();
     st.identity();
@@ -412,11 +412,11 @@ int main()
 
     auto sq = D(5);
     T square = 0.5;
-    sq[0] = Vector2d<T>{ square, square };
-    sq[1] = Vector2d<T>{ -square, square };
-    sq[2] = Vector2d<T>{ -square, -square };
-    sq[3] = Vector2d<T>{ square, -square };
-    sq[4] = Vector2d<T>{ square, square };
+    sq[0] = Vector2<T>{ square, square };
+    sq[1] = Vector2<T>{ -square, square };
+    sq[2] = Vector2<T>{ -square, -square };
+    sq[3] = Vector2<T>{ square, -square };
+    sq[4] = Vector2<T>{ square, square };
     auto sq_copy = sq;
     auto sq_1 = C1(sq_copy.data(), std::size(sq_copy));
     sq_1.apply(st);
@@ -436,9 +436,9 @@ int main()
     // drawVectors(sq);
     std::cout << std::endl;
 
-    auto v1 = Vector2d<T>{ 1, 0 };
-    auto v2 = Vector2d<T>{ sqrt(2) / 2, sqrt(2) / 2 };
-    auto v3 = Vector2d<T>{ 0, 1 };
+    auto v1 = Vector2<T>{ 1, 0 };
+    auto v2 = Vector2<T>{ sqrt(2) / 2, sqrt(2) / 2 };
+    auto v3 = Vector2<T>{ 0, 1 };
     auto _data_sink = D(3);
     _data_sink[0] = v1;
     _data_sink[1] = v1 + v2;
@@ -457,8 +457,8 @@ int main()
 
     // middle marker
     auto mid = D(2);
-    mid[0] = Vector2d<T>{ middle1.x, middle1.y };
-    mid[1] = Vector2d<T>{ middle2.x, middle2.y };
+    mid[0] = Vector2<T>{ middle1.x, middle1.y };
+    mid[1] = Vector2<T>{ middle2.x, middle2.y };
     auto mid_copy = mid;
     auto mid_1 = C1(mid_copy.data(), std::size(mid_copy));
     mid_1.apply(st);
@@ -479,10 +479,10 @@ int main()
     std::cout << std::endl;
 
     auto vecs = D(left.size() + 1);
-    vecs[0] = Vector2d<T>{ 0, 0 };
+    vecs[0] = Vector2<T>{ 0, 0 };
     for (int i = 1; i < vecs.size(); i++)
     {
-        vecs[i] = Vector2d<T>{ left[i - 1].x, left[i - 1].y };
+        vecs[i] = Vector2<T>{ left[i - 1].x, left[i - 1].y };
     }
     auto vecs_copy = vecs;
     auto vecs_1 = C1(vecs_copy.data(), std::size(vecs_copy));

@@ -373,37 +373,37 @@ void Stack3<T>::translate(const T& x, const T& y, const T& z)
 
 // POD
 template<typename T>
-struct Vector3d
+struct Vector3
 {
     T x, y, z;
 };
 #ifdef WITH_GOOPAX
-GOOPAX_PREPARE_STRUCT(Vector3d)
+GOOPAX_PREPARE_STRUCT(Vector3)
 /* namespace goopax
 {
     template<typename T>
-    struct goopax_struct_type<Vector3d<T>>
+    struct goopax_struct_type<Vector3<T>>
     {
         using type = T;
     };
     template<typename T, typename X>
-    struct goopax_struct_changetype<Vector3d<T>, X>
+    struct goopax_struct_changetype<Vector3<T>, X>
     {
-        using type = Vector3d< typename goopax_struct_changetype<T, X>::type >;
+        using type = Vector3< typename goopax_struct_changetype<T, X>::type >;
     };
 }*/
 #endif
 template<typename T>
-Vector3d<T> operator+(const Vector3d<T>& a, const Vector3d<T>& b)
+Vector3<T> operator+(const Vector3<T>& a, const Vector3<T>& b)
 {
-    auto c = Vector3d<T>{};
+    auto c = Vector3<T>{};
     c.x = a.x + b.x;
     c.y = a.y + b.y;
     c.z = a.z + b.z;
     return c;
 };
 template<typename T>
-std::ostream& operator<<(std::ostream& os, const Vector3d<T>& v)
+std::ostream& operator<<(std::ostream& os, const Vector3<T>& v)
 {
     os << "(";
     os << v.x << ",";
@@ -415,22 +415,22 @@ std::ostream& operator<<(std::ostream& os, const Vector3d<T>& v)
 int main()
 {
     using T = double;
-    using D = std::vector<Vector3d<T>>;
-    using C1 = Vectors<Vector3d<T>>;
+    using D = std::vector<Vector3<T>>;
+    using C1 = Vectors<Vector3<T>>;
 #if DEBUG
     auto st2 = Stack3<T>();
     // st2.push_back(Matrix3<T>{ 1, 2, 0, 0, 2, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 });
     // st2.push_back(Matrix3<T>{ 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 });
     auto test = D(1);
-    test[0] = Vector3d<T>{ 1, 0, 0 };
+    test[0] = Vector3<T>{ 1, 0, 0 };
     auto test_1 = C1(test.data(), std::size(test));
     test_1.apply(st2);
 #endif
 #ifdef __CUDACC__
-    using C2 = CuVectors<Vector3d<T>>;
+    using C2 = CuVectors<Vector3<T>>;
 #endif
 #ifdef WITH_GOOPAX
-    using C3 = GooVectors<Vector3d<T>>;
+    using C3 = GooVectors<Vector3<T>>;
 #endif
     auto st = Stack3<T>();
     st.identity();
@@ -438,11 +438,11 @@ int main()
 
     auto sq = D(5);
     T square = 0.5;
-    sq[0] = Vector3d<T>{ square, square, 0 };
-    sq[1] = Vector3d<T>{ -square, square, 0 };
-    sq[2] = Vector3d<T>{ -square, -square, 0 };
-    sq[3] = Vector3d<T>{ square, -square, 0 };
-    sq[4] = Vector3d<T>{ square, square, 0 };
+    sq[0] = Vector3<T>{ square, square, 0 };
+    sq[1] = Vector3<T>{ -square, square, 0 };
+    sq[2] = Vector3<T>{ -square, -square, 0 };
+    sq[3] = Vector3<T>{ square, -square, 0 };
+    sq[4] = Vector3<T>{ square, square, 0 };
     auto sq_copy = sq;
     auto sq_1 = C1(sq_copy.data(), std::size(sq_copy));
     sq_1.apply(st);
@@ -462,9 +462,9 @@ int main()
     // drawVectors(sq);
     std::cout << std::endl;
 
-    auto v1 = Vector3d<T>{ 1, 0, 0 };
-    auto v2 = Vector3d<T>{ sqrt(2) / 2, sqrt(2) / 2, 0 };
-    auto v3 = Vector3d<T>{ 0, 1, 0 };
+    auto v1 = Vector3<T>{ 1, 0, 0 };
+    auto v2 = Vector3<T>{ sqrt(2) / 2, sqrt(2) / 2, 0 };
+    auto v3 = Vector3<T>{ 0, 1, 0 };
     auto _data_sink = D(3);
     _data_sink[0] = v1;
     _data_sink[1] = v1 + v2;
@@ -483,8 +483,8 @@ int main()
 
     // middle marker
     auto mid = D(2);
-    mid[0] = Vector3d<T>{ middle1.x, middle1.y, middle1.z };
-    mid[1] = Vector3d<T>{ middle2.x, middle2.y, middle2.z };
+    mid[0] = Vector3<T>{ middle1.x, middle1.y, middle1.z };
+    mid[1] = Vector3<T>{ middle2.x, middle2.y, middle2.z };
     auto mid_copy = mid;
     auto mid_1 = C1(mid_copy.data(), std::size(mid_copy));
     mid_1.apply(st);
@@ -505,10 +505,10 @@ int main()
     std::cout << std::endl;
 
     auto vecs = D(left.size() + 1);
-    vecs[0] = Vector3d<T>{ 0, 0, 0 };
+    vecs[0] = Vector3<T>{ 0, 0, 0 };
     for (int i = 1; i < vecs.size(); i++)
     {
-        vecs[i] = Vector3d<T>{ left[i - 1].x, left[i - 1].y, left[i - 1].z };
+        vecs[i] = Vector3<T>{ left[i - 1].x, left[i - 1].y, left[i - 1].z };
     }
     auto vecs_copy = vecs;
     auto vecs_1 = C1(vecs_copy.data(), std::size(vecs_copy));
