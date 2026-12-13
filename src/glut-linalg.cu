@@ -280,14 +280,6 @@ Matrix3<T> Matrix3<T>::scale(const T& x, const T& y, const T& z)
     return m;
 }
 
-/* template<typename T>
-Matrix2d<T> Matrix2d<T>::rotate(double deg)
-{
-    T rad = _degToRad(deg);
-    auto m = Matrix2d<T>{ cos(rad), sin(rad), 0, -sin(rad), cos(rad), 0, 0, 0, 1 };
-    return m;
-}*/
-
 template<typename T>
 Matrix3<T> Matrix3<T>::rotate(double deg, const T& x, const T& y, const T& z)
 {
