@@ -11,7 +11,7 @@
 #include <goopax>
 #endif
 
-/* Col Major 3D*/
+/* Row Major 3D*/
 template<typename T>
 struct Matrix3
 {
@@ -147,7 +147,7 @@ void Vectors<pod_T, tf>::apply(const Stack3<T>& stack)
             if (m.isSingular())
                 throw std::logic_error("singular matrices are not invertible.");
 #else
-            all = all * m;
+            all = m * all;
 #endif
         });
         apply(all);
@@ -162,7 +162,7 @@ void CuVectors<pod_T>::apply(const Stack3<T>& stack)
     if (first != std::end(stack))
     {
         Matrix3<T> all = *first;
-        std::for_each(++first, std::end(stack), [&all](const Matrix3<T>& m) { all = all * m; });
+        std::for_each(++first, std::end(stack), [&all](const Matrix3<T>& m) { all = m * all; });
         apply(all);
     }
 }
@@ -176,7 +176,7 @@ void GooVectors<pod_T>::apply(const Stack3<T>& stack)
     if (first != std::end(stack))
     {
         Matrix3<T> all = *first;
-        std::for_each(++first, std::end(stack), [&all](const Matrix3<T>& m) { all = all * m; });
+        std::for_each(++first, std::end(stack), [&all](const Matrix3<T>& m) { all = m * all; });
         apply(all);
     }
 }
@@ -268,11 +268,7 @@ T Matrix3<T>::det() const
 template<typename T>
 bool Matrix3<T>::isSingular() const
 {
-#if DEBUG
     return (det() == 0);
-#else
-    return false;
-#endif
 }
 
 template<typename T>
@@ -332,8 +328,9 @@ bool operator==(const Matrix3<T>& a, const Matrix3<T>& b)
            && a.w2 == b.w2 && a.w3 == b.w3 && a.w4 == b.w4;
 }
 
+/* post-multiply a: glPushMatrix() */
 template<typename T>
-Matrix3<T> operator*(const Matrix3<T>& a, const Matrix3<T>& b)
+Matrix3<T> operator*(const Matrix3<T>& b, const Matrix3<T>& a)
 {
     auto m = Matrix3<T>{
         a.x1 * b.x1 + a.y1 * b.x2 + a.z1 * b.x3 + a.w1 * b.x4, a.x1 * b.y1 + a.y1 * b.y2 + a.z1 * b.y3 + a.w1 * b.y4,
